@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LuckyKerala Block</string>
+    <string name="status_active">Blocking is active</string>
+    <string name="status_waiting">Waiting for VPN permission</string>
+    <string name="status_starting">Starting blocking…</string>
+    <string name="detail_active">luckykerala.in and every subdomain are blocked on this phone. There is no off switch. Uninstall this app to remove the block.</string>
+    <string name="detail_waiting">Android requires one VPN permission so this app can block luckykerala.in. After you allow it, blocking stays on.</string>
+    <string name="enable_blocking">Allow blocking</string>
+    <string name="notification_title">LuckyKerala Block</string>
+    <string name="notification_text">Blocking luckykerala.in and all subdomains</string>
+    <string name="notification_channel">Domain blocking</string>
+</resources>
