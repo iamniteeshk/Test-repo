@@ -2,15 +2,18 @@
 
 Android app that blocks `luckykerala.in` and every subdomain on the phone.
 
-After install, open the app once and allow the VPN permission Android requires. Blocking then stays on. There is no off switch. Uninstall the app to remove the block.
+After install, open the app, accept the terms and conditions, then allow the Android connection prompt required for blocking. Blocking then stays on. There is no off switch. Uninstall the app to remove the block.
+
+Android always shows its own VPN approval screen. A normal app cannot skip that system prompt.
 
 ## Install
 
 1. Copy `dist/LuckyKeralaBlock.apk` to the phone.
 2. Allow installs from the file manager or browser you use to open the APK.
 3. Open **LuckyKerala Block**.
-4. Allow notifications if asked.
-5. Tap **OK** on the Android VPN connection prompt.
+4. Read the terms, tick the agreement box, and tap **Agree and continue**.
+5. Allow notifications if asked.
+6. Tap **OK** on the Android VPN connection prompt.
 
 A persistent notification stays visible while blocking is active. The app also restarts blocking after reboot.
 

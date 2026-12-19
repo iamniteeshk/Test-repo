@@ -9,29 +9,47 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.TextView
 
 class MainActivity : Activity() {
+    private lateinit var termsPanel: View
+    private lateinit var statusPanel: View
+    private lateinit var agreeCheck: CheckBox
+    private lateinit var agreeButton: Button
     private lateinit var status: TextView
     private lateinit var detail: TextView
-    private lateinit var enable: Button
+    private lateinit var continueSetup: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        termsPanel = findViewById(R.id.terms_panel)
+        statusPanel = findViewById(R.id.status_panel)
+        agreeCheck = findViewById(R.id.agree_check)
+        agreeButton = findViewById(R.id.agree_button)
         status = findViewById(R.id.status)
         detail = findViewById(R.id.detail)
-        enable = findViewById(R.id.enable)
-        enable.setOnClickListener { requestVpnAndStart() }
-        requestNotificationPermission()
-        requestVpnAndStart()
+        continueSetup = findViewById(R.id.continue_setup)
+
+        agreeCheck.setOnCheckedChangeListener { _, checked ->
+            agreeButton.isEnabled = checked
+        }
+        agreeButton.setOnClickListener { acceptTermsAndContinue() }
+        continueSetup.setOnClickListener { requestRequiredPermissions() }
+
+        if (hasAcceptedTerms()) {
+            showStatusAndStart(requestIfNeeded = true)
+        } else {
+            termsPanel.visibility = View.VISIBLE
+            statusPanel.visibility = View.GONE
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        refreshUi()
-        if (VpnService.prepare(this) == null) {
-            startBlocker()
+        if (hasAcceptedTerms()) {
+            showStatusAndStart(requestIfNeeded = false)
         }
     }
 
@@ -42,18 +60,59 @@ class MainActivity : Activity() {
             if (resultCode == RESULT_OK) {
                 startBlocker()
             }
-            refreshUi()
+            refreshStatus()
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_NOTIFY) {
+            requestVpnAndStart()
+        }
+    }
+
+    private fun acceptTermsAndContinue() {
+        if (!agreeCheck.isChecked) return
+        getSharedPreferences(PREFS, MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_TERMS, true)
+            .apply()
+        showStatusAndStart(requestIfNeeded = true)
+    }
+
+    private fun showStatusAndStart(requestIfNeeded: Boolean) {
+        termsPanel.visibility = View.GONE
+        statusPanel.visibility = View.VISIBLE
+        refreshStatus()
+        if (VpnService.prepare(this) == null) {
+            startBlocker()
+        } else if (requestIfNeeded) {
+            requestRequiredPermissions()
+        }
+    }
+
+    private fun requestRequiredPermissions() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFY)
+        } else {
+            requestVpnAndStart()
         }
     }
 
     private fun requestVpnAndStart() {
         val prepare = VpnService.prepare(this)
         if (prepare != null) {
-            refreshUi()
+            refreshStatus()
             startActivityForResult(prepare, REQ_VPN)
         } else {
             startBlocker()
-            refreshUi()
+            refreshStatus()
         }
     }
 
@@ -66,30 +125,28 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun refreshUi() {
+    private fun refreshStatus() {
         val prepared = VpnService.prepare(this) == null
         if (prepared) {
             status.setText(R.string.status_active)
             status.setTextColor(getColor(R.color.accent))
             detail.setText(R.string.detail_active)
-            enable.visibility = View.GONE
+            continueSetup.visibility = View.GONE
         } else {
             status.setText(R.string.status_waiting)
             status.setTextColor(getColor(R.color.warn))
             detail.setText(R.string.detail_waiting)
-            enable.visibility = View.VISIBLE
+            continueSetup.visibility = View.VISIBLE
         }
     }
 
-    private fun requestNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFY)
-        }
+    private fun hasAcceptedTerms(): Boolean {
+        return getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_TERMS, false)
     }
 
     companion object {
+        private const val PREFS = "setup"
+        private const val KEY_TERMS = "terms_accepted"
         private const val REQ_VPN = 1001
         private const val REQ_NOTIFY = 1002
     }

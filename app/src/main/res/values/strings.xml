@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LuckyKerala Block</string>
+    <string name="terms_title">Terms and conditions</string>
+    <string name="terms_body">Please read and accept these terms before the app loads.\n\n1. This app blocks network and API calls from this phone to luckykerala.in and every subdomain of luckykerala.in.\n\n2. Blocking stays on after you accept. There is no off switch inside the app. Uninstall the app to stop blocking.\n\n3. To block those calls, the app uses a local VPN connection on this phone. Android will ask you to allow that connection after you agree. The app also needs permission to show a notification while blocking is active.\n\n4. Other websites and apps continue to work. Only luckykerala.in and its subdomains are blocked.\n\n5. By agreeing, you confirm that you want this phone to block luckykerala.in and that you allow the app to request the permissions required to do that.</string>
+    <string name="terms_checkbox">I have read and agree to these terms and conditions</string>
+    <string name="terms_agree">Agree and continue</string>
     <string name="status_active">Blocking is active</string>
-    <string name="status_waiting">Waiting for VPN permission</string>
-    <string name="status_starting">Starting blocking…</string>
+    <string name="status_waiting">Finish setup to start blocking</string>
     <string name="detail_active">luckykerala.in and every subdomain are blocked on this phone. There is no off switch. Uninstall this app to remove the block.</string>
-    <string name="detail_waiting">Android requires one VPN permission so this app can block luckykerala.in. After you allow it, blocking stays on.</string>
-    <string name="enable_blocking">Allow blocking</string>
+    <string name="detail_waiting">Android still needs you to allow the local connection used for blocking. Tap Continue, then allow it on the next screen.</string>
+    <string name="continue_setup">Continue</string>
     <string name="notification_title">LuckyKerala Block</string>
     <string name="notification_text">Blocking luckykerala.in and all subdomains</string>
     <string name="notification_channel">Domain blocking</string>
